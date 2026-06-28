@@ -54,3 +54,46 @@ function ajouterWallet($telephone, $nom, $solde, $code)
         'code'      => $code,
     ];
 }
+
+$transactions = [];
+
+function mettreAJourSolde($telephone, $nouveauSolde)
+{
+    global $wallets;
+
+    $index = trouverWalletParTelephone($telephone);
+
+    if ($index === -1) {
+        return false;
+    }
+
+    $wallets[$index]['solde'] = $nouveauSolde;
+
+    return true;
+}
+
+function getSoldeWallet($telephone)
+{
+    global $wallets;
+
+    $index = trouverWalletParTelephone($telephone);
+
+    if ($index === -1) {
+        return null;
+    }
+
+    return $wallets[$index]['solde'];
+}
+
+function ajouterTransaction($telephone, $type, $montant, $frais = 0)
+{
+    global $transactions;
+
+    $transactions[] = [
+        'telephone' => $telephone,
+        'type'      => $type,
+        'montant'   => $montant,
+        'frais'     => $frais,
+        'date'      => date('Y-m-d H:i:s'),
+    ];
+}

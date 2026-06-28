@@ -7,7 +7,7 @@ function traiterChoix($choix)
     if ($choix === 1) {
         controllerCreerWallet();
     } elseif ($choix === 2) {
-        echo "Fonctionnalité 'Faire Dépôt' à venir...\n";
+        controllerFaireDepot();
     } elseif ($choix === 3) {
         echo "Fonctionnalité 'Faire Retrait' à venir...\n";
     } elseif ($choix === 4) {
@@ -26,6 +26,20 @@ function controllerCreerWallet()
 
     if ($resultat['succes']) {
         echo "Wallet créé avec succès !\n";
+    } else {
+        echo "Erreur : " . $resultat['message'] . "\n";
+    }
+}
+
+function controllerFaireDepot()
+{
+    $telephone = readline("Numéro de téléphone : ");
+    $montant   = readline("Montant à déposer : ");
+
+    $resultat = faireDepot($telephone, $montant);
+
+    if ($resultat['succes']) {
+        echo "Dépôt effectué avec succès. Nouveau solde : " . $resultat['solde'] . " CFA\n";
     } else {
         echo "Erreur : " . $resultat['message'] . "\n";
     }

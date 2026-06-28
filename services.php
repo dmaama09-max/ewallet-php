@@ -15,3 +15,21 @@ function creerWallet($telephone, $nom, $solde, $code)
 
     return ['succes' => true, 'message' => ''];
 }
+
+function faireDepot($telephone, $montant)
+{
+    $validation = validerDepot($telephone, $montant);
+
+    if (!$validation['valide']) {
+        return ['succes' => false, 'message' => $validation['message']];
+    }
+
+    $montant      = (float) $montant;
+    $soldeActuel  = getSoldeWallet($telephone);
+    $nouveauSolde = $soldeActuel + $montant;
+
+    mettreAJourSolde($telephone, $nouveauSolde);
+    ajouterTransaction($telephone, "DEPOT", $montant, 0);
+
+    return ['succes' => true, 'message' => '', 'solde' => $nouveauSolde];
+}
