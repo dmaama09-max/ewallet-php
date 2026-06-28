@@ -20,7 +20,15 @@ function trouverWalletParTelephone($telephone)
     return -1;
 }
 
-function telephoneExiste($telephone) { return trouverWalletParTelephone($telephone) !== -1; }
+function telephoneExiste($telephone)
+{
+    // Correction : un téléphone vide ne doit jamais être considéré comme "existant"
+    if (trim($telephone) === '') {
+        return false;
+    }
+
+    return trouverWalletParTelephone($telephone) !== -1;
+}
 
 function codeSecretExiste($code)
 {
