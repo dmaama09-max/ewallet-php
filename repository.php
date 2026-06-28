@@ -97,3 +97,16 @@ function ajouterTransaction($telephone, $type, $montant, $frais = 0)
         'date'      => date('Y-m-d H:i:s'),
     ];
 }
+
+function getCodeWallet($telephone)
+{
+    global $wallets;
+
+    $index = trouverWalletParTelephone($telephone);
+
+    if ($index === -1) {
+        return null;
+    }
+
+    return $wallets[$index]['code'];
+}

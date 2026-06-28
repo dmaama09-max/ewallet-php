@@ -9,7 +9,7 @@ function traiterChoix($choix)
     } elseif ($choix === 2) {
         controllerFaireDepot();
     } elseif ($choix === 3) {
-        echo "Fonctionnalité 'Faire Retrait' à venir...\n";
+        controllerFaireRetrait();
     } elseif ($choix === 4) {
         echo "Fonctionnalité 'Lister les Transactions' à venir...\n";
     }
@@ -40,6 +40,21 @@ function controllerFaireDepot()
 
     if ($resultat['succes']) {
         echo "Dépôt effectué avec succès. Nouveau solde : " . $resultat['solde'] . " CFA\n";
+    } else {
+        echo "Erreur : " . $resultat['message'] . "\n";
+    }
+}
+
+function controllerFaireRetrait()
+{
+    $telephone = readline("Numéro de téléphone : ");
+    $montant   = readline("Montant à retirer : ");
+    $code      = readline("Code secret : ");
+
+    $resultat = faireRetrait($telephone, $montant, $code);
+
+    if ($resultat['succes']) {
+        echo "Retrait effectué. Frais appliqués : " . $resultat['frais'] . " CFA. Nouveau solde : " . $resultat['solde'] . " CFA\n";
     } else {
         echo "Erreur : " . $resultat['message'] . "\n";
     }
