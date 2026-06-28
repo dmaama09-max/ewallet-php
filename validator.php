@@ -66,3 +66,25 @@ function validerCreationWallet($telephone, $nom, $solde, $code)
 
     return ['valide' => true, 'message' => ''];
 }
+
+function validerMontantDepot($montant)
+{
+    if (!is_numeric($montant)) {
+        return ['valide' => false, 'message' => "Le montant doit être un nombre"];
+    }
+
+    if ((float) $montant <= 0) {
+        return ['valide' => false, 'message' => "Le montant à déposer doit être strictement positif"];
+    }
+
+    return ['valide' => true, 'message' => ''];
+}
+
+function validerDepot($telephone, $montant)
+{
+    if (!telephoneExiste($telephone)) {
+        return ['valide' => false, 'message' => "Aucun wallet trouvé pour ce numéro de téléphone"];
+    }
+
+    return validerMontantDepot($montant);
+}
