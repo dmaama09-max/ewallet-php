@@ -88,3 +88,43 @@ function validerDepot($telephone, $montant)
 
     return validerMontantDepot($montant);
 }
+
+function validerMontantRetrait($montant)
+{
+    if (!is_numeric($montant)) {
+        return ['valide' => false, 'message' => "Le montant doit être un nombre"];
+    }
+
+    if ((float) $montant <= 0) {
+        return ['valide' => false, 'message' => "Le montant à retirer doit être strictement positif"];
+    }
+
+    return ['valide' => true, 'message' => ''];
+}
+
+/**
+ * $fraisCalcules est passé par services.php car le calcul des frais (RG 3.2)
+ * relève de la logique métier, pas de la validation.
+ */
+function validerRetrait($telephone, $montant, $code, $fraisCalcules)
+{
+    if (!telephoneExiste($telephone)) {
+        return ['valide' => false, 'message' => "Aucun wallet trouvé pour ce numéro de téléphone"];
+    }
+
+    $v = validerMontantRetrait($montant);
+    if (!$v['valide']) return $v;
+
+    if (getCodeWallet($telephone) !== $code) {
+        return ['valide' => false, 'message' => "Code secret incorrect"];
+    }
+
+    $soldeActuel  = getSoldeWallet($telephone);
+    $montantTotal = (float) $montant + $fraisCalcules;
+
+    if ($montantTotal > $soldeActuel) {
+        return ['valide' => false, 'message' => "Solde insuffisant pour couvrir le montant et les frais"];
+    }
+
+    return ['valide' => true, 'message' => ''];
+}

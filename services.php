@@ -33,3 +33,52 @@ function faireDepot($telephone, $montant)
 
     return ['succes' => true, 'message' => '', 'solde' => $nouveauSolde];
 }
+
+/**
+ * RG 3.2 : Calcul des frais par paliers
+ *  - 0 à 10 000       : 200 CFA fixe
+ *  - 10 001 à 100 000 : 500 CFA fixe
+ *  - > 100 000        : 1% du montant, plafonné à 5000 CFA
+ */
+function calculerFrais($montant)
+{
+    if ($montant <= 10000) {
+        return 200;
+    }
+
+    if ($montant <= 100000) {
+        return 500;
+    }
+
+    $frais = $montant * 0.01;
+
+    if ($frais > 5000) {
+        $frais = 5000;
+    }
+
+    return $frais;
+}
+
+function faireRetrait($telephone, $montant, $code)
+{
+    if (!is_numeric($montant) || (float) $montant <= 0) {
+        return ['succes' => false, 'message' => "Le montant à retirer doit être strictement positif"];
+    }
+
+    $montant = (float) $montant;
+    $frais   = calculerFrais($montant);
+
+    $validation = validerRetrait($telephone, $montant, $code, $frais);
+
+    if (!$validation['valide']) {
+        return ['succes' => false, 'message' => $validation['message']];
+    }
+
+    $soldeActuel  = getSoldeWallet($telephone);
+    $nouveauSolde = $soldeActuel - $montant - $frais;
+
+    mettreAJourSolde($telephone, $nouveauSolde);
+    ajouterTransaction($telephone, "RETRAIT", $montant, $frais);
+
+    return ['succes' => true, 'message' => '', 'solde' => $nouveauSolde, 'frais' => $frais];
+}
