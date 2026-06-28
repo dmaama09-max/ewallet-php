@@ -110,3 +110,21 @@ function getCodeWallet($telephone)
 
     return $wallets[$index]['code'];
 }
+
+/**
+ * Retourne les transactions. Si $telephone est null, retourne tout l'historique.
+ */
+function getTransactions($telephone = null)
+{
+    global $transactions;
+
+    $resultat = [];
+
+    for ($i = 0; $i < count($transactions); $i++) {
+        if ($telephone === null || $transactions[$i]['telephone'] === $telephone) {
+            $resultat[] = $transactions[$i];
+        }
+    }
+
+    return $resultat;
+}

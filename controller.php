@@ -11,7 +11,7 @@ function traiterChoix($choix)
     } elseif ($choix === 3) {
         controllerFaireRetrait();
     } elseif ($choix === 4) {
-        echo "Fonctionnalité 'Lister les Transactions' à venir...\n";
+        controllerListerTransactions();
     }
 }
 
@@ -57,5 +57,17 @@ function controllerFaireRetrait()
         echo "Retrait effectué. Frais appliqués : " . $resultat['frais'] . " CFA. Nouveau solde : " . $resultat['solde'] . " CFA\n";
     } else {
         echo "Erreur : " . $resultat['message'] . "\n";
+    }
+}
+
+function controllerListerTransactions()
+{
+    $reponse = readline("Voir les transactions d'un wallet précis ? (o/n) : ");
+
+    if ($reponse === "o" || $reponse === "O") {
+        $telephone = readline("Numéro de téléphone : ");
+        listerTransactions($telephone);
+    } else {
+        listerTransactions(null);
     }
 }
