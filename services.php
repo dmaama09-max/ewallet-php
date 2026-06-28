@@ -82,3 +82,27 @@ function faireRetrait($telephone, $montant, $code)
 
     return ['succes' => true, 'message' => '', 'solde' => $nouveauSolde, 'frais' => $frais];
 }
+
+function listerTransactions($telephone)
+{
+    $transactions = getTransactions($telephone);
+
+    if (count($transactions) === 0) {
+        echo "Aucune transaction trouvée.\n";
+        return;
+    }
+
+    echo "\n--- Historique des transactions ---\n";
+
+    for ($i = 0; $i < count($transactions); $i++) {
+        $t = $transactions[$i];
+
+        echo "[" . $t['date'] . "] " . $t['type'] . " - Tel: " . $t['telephone'] . " - Montant: " . $t['montant'] . " CFA";
+
+        if ($t['frais'] > 0) {
+            echo " - Frais: " . $t['frais'] . " CFA";
+        }
+
+        echo "\n";
+    }
+}
