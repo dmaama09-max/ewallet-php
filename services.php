@@ -83,6 +83,22 @@ function faireRetrait($telephone, $montant, $code)
     return ['succes' => true, 'message' => '', 'solde' => $nouveauSolde, 'frais' => $frais];
 }
 
+
+
+/**
+ * Formate une transaction en une ligne d'affichage.
+ */
+function formaterLigneTransaction(array $t): string
+{
+    $ligne = "[" . $t['date'] . "] " . $t['type'] . " - Tel: " . $t['telephone'] . " - Montant: " . $t['montant'] . " CFA";
+
+    if ($t['frais'] > 0) {
+        $ligne .= " - Frais: " . $t['frais'] . " CFA";
+    }
+
+    return $ligne;
+}
+
 function listerTransactions($telephone)
 {
     $transactions = getTransactions($telephone);
@@ -92,17 +108,9 @@ function listerTransactions($telephone)
         return;
     }
 
+    // Refactor Partie B : array_map() au lieu d'une boucle for manuelle
+    $lignes = array_map('formaterLigneTransaction', $transactions);
+
     echo "\n--- Historique des transactions ---\n";
-
-    for ($i = 0; $i < count($transactions); $i++) {
-        $t = $transactions[$i];
-
-        echo "[" . $t['date'] . "] " . $t['type'] . " - Tel: " . $t['telephone'] . " - Montant: " . $t['montant'] . " CFA";
-
-        if ($t['frais'] > 0) {
-            echo " - Frais: " . $t['frais'] . " CFA";
-        }
-
-        echo "\n";
-    }
+    echo implode("\n", $lignes) . "\n";
 }

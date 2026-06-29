@@ -2,22 +2,21 @@
 
 // Stockage en mémoire (tableaux globaux)
 $wallets = [];
+$transactions = [];
 
 /**
  * Recherche un wallet par téléphone et retourne son INDEX dans le tableau
- * (ou -1 si non trouvé). On manipule l'index manuellement, pas de array_search().
+ * (ou -1 si non trouvé).
+ * Refactor Partie B : array_column() + array_search() au lieu d'une boucle manuelle.
  */
 function trouverWalletParTelephone($telephone)
 {
     global $wallets;
 
-    for ($i = 0; $i < count($wallets); $i++) {
-        if ($wallets[$i]['telephone'] === $telephone) {
-            return $i;
-        }
-    }
+    $telephones = array_column($wallets, 'telephone');
+    $index = array_search($telephone, $telephones, true);
 
-    return -1;
+    return $index === false ? -1 : $index;
 }
 
 function telephoneExiste($telephone)
@@ -27,20 +26,16 @@ function telephoneExiste($telephone)
         return false;
     }
 
-    return trouverWalletParTelephone($telephone) !== -1;
+    global $wallets;
+
+    return in_array($telephone, array_column($wallets, 'telephone'), true);
 }
 
 function codeSecretExiste($code)
 {
     global $wallets;
 
-    for ($i = 0; $i < count($wallets); $i++) {
-        if ($wallets[$i]['code'] === $code) {
-            return true;
-        }
-    }
-
-    return false;
+    return in_array($code, array_column($wallets, 'code'), true);
 }
 
 function ajouterWallet($telephone, $nom, $solde, $code)
@@ -54,8 +49,6 @@ function ajouterWallet($telephone, $nom, $solde, $code)
         'code'      => $code,
     ];
 }
-
-$transactions = [];
 
 function mettreAJourSolde($telephone, $nouveauSolde)
 {
@@ -78,11 +71,16 @@ function getSoldeWallet($telephone)
 
     $index = trouverWalletParTelephone($telephone);
 
-    if ($index === -1) {
-        return null;
-    }
+    return $index === -1 ? null : $wallets[$index]['solde'];
+}
 
-    return $wallets[$index]['solde'];
+function getCodeWallet($telephone)
+{
+    global $wallets;
+
+    $index = trouverWalletParTelephone($telephone);
+
+    return $index === -1 ? null : $wallets[$index]['code'];
 }
 
 function ajouterTransaction($telephone, $type, $montant, $frais = 0)
@@ -98,33 +96,20 @@ function ajouterTransaction($telephone, $type, $montant, $frais = 0)
     ];
 }
 
-function getCodeWallet($telephone)
-{
-    global $wallets;
-
-    $index = trouverWalletParTelephone($telephone);
-
-    if ($index === -1) {
-        return null;
-    }
-
-    return $wallets[$index]['code'];
-}
-
 /**
  * Retourne les transactions. Si $telephone est null, retourne tout l'historique.
+ * Refactor Partie B : array_filter() au lieu d'une boucle manuelle.
  */
 function getTransactions($telephone = null)
 {
     global $transactions;
 
-    $resultat = [];
-
-    for ($i = 0; $i < count($transactions); $i++) {
-        if ($telephone === null || $transactions[$i]['telephone'] === $telephone) {
-            $resultat[] = $transactions[$i];
-        }
+    if ($telephone === null) {
+        return $transactions;
     }
 
-    return $resultat;
+    return array_values(array_filter(
+        $transactions,
+        fn($t) => $t['telephone'] === $telephone
+    ));
 }
